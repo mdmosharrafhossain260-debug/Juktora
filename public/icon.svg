@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="juktoraBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#2584FF" />
+      <stop offset="100%" stop-color="#115ECA" />
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="116" fill="url(#juktoraBg)" />
+  <path
+    d="M324 132v184c0 58.5-42.4 104-100.8 104-53.6 0-91.2-37.6-91.2-86.4 0-47.8 36.8-85.6 85.6-85.6 16.8 0 31.6 4.4 43.6 12.2V132h62.8z"
+    fill="#FFFFFF"
+  />
+</svg>

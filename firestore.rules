@@ -1,0 +1,315 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // 1. Global Safety Net: Default-deny catch-all
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // =========================================================================
+    // Hardened Global Primitives
+    // =========================================================================
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidVaultRecordId(id) {
+      return id is string
+        && id.size() >= 39
+        && id.size() <= 120
+        && id.matches('^jkv1_9f4b2c8e7a1d60354b8e2f91c7d40a6e_[a-zA-Z0-9_\\-]{1,80}$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isEmailVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isBootstrappedSuperAdmin() {
+      return isEmailVerified()
+        && request.auth.token.email is string
+        && request.auth.token.email.size() <= 160
+        && request.auth.token.email == 'itbloggerbd24@gmail.com';
+    }
+
+    function isAdmin() {
+      return isBootstrappedSuperAdmin()
+        || (isEmailVerified() && exists(/databases/$(database)/documents/admins/$(request.auth.uid)));
+    }
+
+    // =========================================================================
+    // Entity Schema Validation Blueprints (Synchronized with firebase-blueprint.json)
+    // =========================================================================
+    function isValidAdminRecord(data, adminUid) {
+      return data.keys().hasAll(['uid', 'email', 'adminRole', 'createdAt'])
+        && data.keys().hasOnly(['uid', 'email', 'adminRole', 'createdAt'])
+        && data.uid is string
+        && data.uid.size() >= 1
+        && data.uid.size() <= 128
+        && data.uid.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.uid == adminUid
+        && data.email is string
+        && data.email.size() >= 5
+        && data.email.size() <= 160
+        && data.adminRole is string
+        && data.adminRole.size() >= 5
+        && data.adminRole.size() <= 32
+        && data.adminRole in ['super_admin', 'moderator', 'finance_manager', 'support_agent']
+        && data.createdAt is timestamp;
+    }
+
+    function isValidPublicUserProfile(data, userId) {
+      return data.keys().hasAll(['uid', 'name', 'username', 'role', 'accountStatus', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'name', 'username', 'nickname', 'avatar', 'bio', 'role', 'accountStatus', 'createdAt', 'updatedAt'])
+        && data.uid is string
+        && data.uid.size() >= 1
+        && data.uid.size() <= 128
+        && data.uid.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.uid == userId
+        && data.name is string
+        && data.name.size() >= 1
+        && data.name.size() <= 80
+        && data.username is string
+        && data.username.size() >= 3
+        && data.username.size() <= 24
+        && data.username.matches('^[a-z0-9._]+$')
+        && (!('nickname' in data) || (data.nickname is string && data.nickname.size() >= 1 && data.nickname.size() <= 30))
+        && (!('avatar' in data) || (data.avatar is string && data.avatar.size() >= 1 && data.avatar.size() <= 2048))
+        && (!('bio' in data) || (data.bio is string && data.bio.size() <= 500))
+        && data.role is string
+        && data.role.size() >= 4
+        && data.role.size() <= 16
+        && data.role in ['user', 'admin']
+        && data.accountStatus is string
+        && data.accountStatus.size() >= 6
+        && data.accountStatus.size() <= 16
+        && data.accountStatus in ['active', 'suspended', 'banned']
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidPrivateUserInfo(data, userId) {
+      return data.keys().hasAll(['uid', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'email', 'phone', 'location', 'createdAt', 'updatedAt'])
+        && data.uid is string
+        && data.uid.size() >= 1
+        && data.uid.size() <= 128
+        && data.uid.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.uid == userId
+        && (!('email' in data) || (data.email is string && data.email.size() >= 5 && data.email.size() <= 160))
+        && (!('phone' in data) || (data.phone is string && data.phone.size() >= 8 && data.phone.size() <= 20 && data.phone.matches('^[0-9+]+$')))
+        && (!('location' in data) || (data.location is string && data.location.size() >= 1 && data.location.size() <= 120))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidVaultRecord(data, recordId) {
+      return data.keys().hasAll([
+          'recordId',
+          'serverSig',
+          'kind',
+          'entityId',
+          'chunkIndex',
+          'totalChunks',
+          'updatedAtMs',
+          'encodedBlock',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'recordId',
+          'serverSig',
+          'kind',
+          'entityId',
+          'chunkIndex',
+          'totalChunks',
+          'updatedAtMs',
+          'encodedBlock',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.recordId is string
+        && data.recordId.size() >= 39
+        && data.recordId.size() <= 120
+        && data.recordId == recordId
+        && isValidVaultRecordId(data.recordId)
+        && data.serverSig is string
+        && data.serverSig.size() == 64
+        && data.serverSig.matches('^d84e19a7c2b506f391847e2d5c6a3b0f4e9d8c7b6a5f4e3d2c1b0a9f8e7d6c5b$')
+        && data.kind is string
+        && data.kind.size() >= 4
+        && data.kind.size() <= 16
+        && data.kind in ['manifest', 'user', 'post', 'story', 'group', 'page', 'event', 'conversation', 'message', 'notification', 'media', 'chunk']
+        && data.entityId is string
+        && data.entityId.size() >= 1
+        && data.entityId.size() <= 80
+        && data.entityId.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.chunkIndex is int
+        && data.chunkIndex >= 0
+        && data.chunkIndex <= 399
+        && data.totalChunks is int
+        && data.totalChunks >= 1
+        && data.totalChunks <= 400
+        && data.chunkIndex < data.totalChunks
+        && data.updatedAtMs is int
+        && data.updatedAtMs >= 0
+        && data.encodedBlock is string
+        && data.encodedBlock.size() >= 2
+        && data.encodedBlock.size() <= 750000
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // =========================================================================
+    // Collection 1: /admins/{adminUid}
+    // =========================================================================
+    match /admins/{adminUid} {
+      allow get: if isSignedIn() && isValidId(adminUid) && (isOwner(adminUid) || isAdmin());
+      allow list: if false;
+      allow create: if isBootstrappedSuperAdmin()
+        && isValidId(adminUid)
+        && isValidAdminRecord(incoming(), adminUid)
+        && incoming().createdAt == request.time;
+      allow update: if isBootstrappedSuperAdmin()
+        && isValidId(adminUid)
+        && isValidAdminRecord(incoming(), adminUid)
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().diff(existing()).affectedKeys().hasOnly(['email', 'adminRole']);
+      allow delete: if isBootstrappedSuperAdmin() && isValidId(adminUid);
+    }
+
+    // =========================================================================
+    // Collection 2: /users/{userId} (Public Non-PII Profile)
+    // =========================================================================
+    match /users/{userId} {
+      allow get: if isSignedIn() && isValidId(userId);
+      allow list: if false;
+
+      allow create: if isEmailVerified()
+        && isValidId(userId)
+        && isValidPublicUserProfile(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && (
+          (isOwner(userId) && incoming().role == 'user' && incoming().accountStatus == 'active')
+          || isBootstrappedSuperAdmin()
+        );
+
+      allow update: if isEmailVerified()
+        && isValidId(userId)
+        && isValidPublicUserProfile(incoming(), userId)
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          // Action 1: Verified Owner updates allowed public profile fields (blocked if banned)
+          (
+            isOwner(userId)
+            && existing().accountStatus != 'banned'
+            && incoming().role == existing().role
+            && incoming().accountStatus == existing().accountStatus
+            && incoming().diff(existing()).affectedKeys().hasOnly(['name', 'username', 'nickname', 'avatar', 'bio', 'updatedAt'])
+          )
+          // Action 2: Verified Admin manages moderation state or role
+          || (
+            isAdmin()
+            && incoming().diff(existing()).affectedKeys().hasOnly(['name', 'username', 'nickname', 'avatar', 'bio', 'role', 'accountStatus', 'updatedAt'])
+          )
+        );
+
+      allow delete: if false;
+
+      // =======================================================================
+      // Subcollection 2a: /users/{userId}/private/{infoId} (PII Split Collection)
+      // =======================================================================
+      match /private/{infoId} {
+        allow get: if isSignedIn()
+          && isValidId(userId)
+          && infoId == 'info'
+          && (isOwner(userId) || isAdmin());
+        allow list: if false;
+
+        allow create: if isEmailVerified()
+          && isValidId(userId)
+          && infoId == 'info'
+          && isValidPrivateUserInfo(incoming(), userId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && (isOwner(userId) || isAdmin())
+          && exists(/databases/$(database)/documents/users/$(userId))
+          && get(/databases/$(database)/documents/users/$(userId)).data.accountStatus != 'banned';
+
+        allow update: if isEmailVerified()
+          && isValidId(userId)
+          && infoId == 'info'
+          && isValidPrivateUserInfo(incoming(), userId)
+          && incoming().uid == existing().uid
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && (
+            (
+              isOwner(userId)
+              && exists(/databases/$(database)/documents/users/$(userId))
+              && get(/databases/$(database)/documents/users/$(userId)).data.accountStatus != 'banned'
+              && incoming().diff(existing()).affectedKeys().hasOnly(['email', 'phone', 'location', 'updatedAt'])
+            )
+            || (
+              isAdmin()
+              && incoming().diff(existing()).affectedKeys().hasOnly(['email', 'phone', 'location', 'updatedAt'])
+            )
+          );
+
+        allow delete: if false;
+      }
+    }
+
+    // =========================================================================
+    // Collection 3: /vaultRecords/{recordId} (Permanent Cloud Persistence Vault)
+    // =========================================================================
+    match /vaultRecords/{recordId} {
+      allow get: if isValidVaultRecordId(recordId);
+      allow list: if false;
+
+      allow create: if isValidVaultRecordId(recordId)
+        && isValidVaultRecord(incoming(), recordId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isValidVaultRecordId(recordId)
+        && isValidVaultRecord(incoming(), recordId)
+        && incoming().recordId == existing().recordId
+        && incoming().kind == existing().kind
+        && incoming().entityId == existing().entityId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'chunkIndex',
+          'totalChunks',
+          'updatedAtMs',
+          'encodedBlock',
+          'updatedAt'
+        ]);
+
+      allow delete: if isValidVaultRecordId(recordId)
+        && existing().kind != 'user'
+        && existing().kind != 'manifest';
+    }
+  }
+}

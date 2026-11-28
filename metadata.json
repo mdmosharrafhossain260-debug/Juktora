@@ -1,0 +1,6 @@
+{
+  "name": "Juktora",
+  "description": "Juktora is a high-concurrency, responsive social networking platform featuring real-time messaging, groups, stories, and activity status.",
+  "requestFramePermissions": ["camera", "microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,246 @@
+{
+  "entities": {
+    "AdminRecord": {
+      "title": "AdminRecord",
+      "description": "Trusted administrator registry document used for zero-trust RBAC lookups.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID of the administrator."
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "minLength": 5,
+          "maxLength": 160,
+          "description": "Verified administrator email address."
+        },
+        "adminRole": {
+          "type": "string",
+          "enum": ["super_admin", "moderator", "finance_manager", "support_agent"],
+          "minLength": 5,
+          "maxLength": 32,
+          "description": "Assigned administrative role tier."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when admin role was granted."
+        }
+      },
+      "required": ["uid", "email", "adminRole", "createdAt"]
+    },
+    "PublicUserProfile": {
+      "title": "PublicUserProfile",
+      "description": "Publicly viewable Juktora user profile strictly isolated from PII.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Owner UID matching the document ID."
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "description": "Display full name of the user."
+        },
+        "username": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 24,
+          "pattern": "^[a-z0-9._]+$",
+          "description": "Unique lowercase @username handle."
+        },
+        "nickname": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 30,
+          "description": "Optional nickname displayed alongside full name."
+        },
+        "avatar": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2048,
+          "description": "Avatar URL."
+        },
+        "bio": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 500,
+          "description": "Short public biography."
+        },
+        "role": {
+          "type": "string",
+          "enum": ["user", "admin"],
+          "minLength": 4,
+          "maxLength": 16,
+          "description": "Platform role; locked to 'user' on self-registration."
+        },
+        "accountStatus": {
+          "type": "string",
+          "enum": ["active", "suspended", "banned"],
+          "minLength": 6,
+          "maxLength": 16,
+          "description": "Lifecycle state; 'banned' is a terminal locked state for non-admins."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Immutable server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server last-updated timestamp."
+        }
+      },
+      "required": ["uid", "name", "username", "role", "accountStatus", "createdAt", "updatedAt"]
+    },
+    "PrivateUserInfo": {
+      "title": "PrivateUserInfo",
+      "description": "Isolated PII subcollection document accessible exclusively to the account owner or verified admins.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Owner UID matching parent user document."
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "minLength": 5,
+          "maxLength": 160,
+          "description": "Private email address."
+        },
+        "phone": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 20,
+          "pattern": "^[0-9+]+$",
+          "description": "Private canonical mobile phone number."
+        },
+        "location": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "Private residential location."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Immutable server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server last-updated timestamp."
+        }
+      },
+      "required": ["uid", "createdAt", "updatedAt"]
+    },
+    "VaultRecord": {
+      "title": "VaultRecord",
+      "description": "Capability-addressed server persistence record storing permanent user accounts and platform entities across Cloud Run restarts.",
+      "type": "object",
+      "properties": {
+        "recordId": {
+          "type": "string",
+          "minLength": 39,
+          "maxLength": 120,
+          "pattern": "^jkv1_9f4b2c8e7a1d60354b8e2f91c7d40a6e_[a-zA-Z0-9_\\-]{1,80}$",
+          "description": "Capability-scoped document ID matching path variable."
+        },
+        "serverSig": {
+          "type": "string",
+          "minLength": 64,
+          "maxLength": 64,
+          "pattern": "^d84e19a7c2b506f391847e2d5c6a3b0f4e9d8c7b6a5f4e3d2c1b0a9f8e7d6c5b$",
+          "description": "Server write capability token required on every mutation."
+        },
+        "kind": {
+          "type": "string",
+          "enum": ["manifest", "user", "post", "story", "group", "page", "event", "conversation", "message", "notification", "media", "chunk"],
+          "minLength": 4,
+          "maxLength": 16,
+          "description": "Entity domain classification; 'user' and 'manifest' are non-deletable, while 'post' and 'media' persist permanently until user deletion."
+        },
+        "entityId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Canonical entity identifier."
+        },
+        "chunkIndex": {
+          "type": "integer",
+          "description": "Zero-based chunk index (0..399) for multi-part records under 1MB limit."
+        },
+        "totalChunks": {
+          "type": "integer",
+          "description": "Total chunk count (1..400) for reassembling entity and video payloads."
+        },
+        "updatedAtMs": {
+          "type": "integer",
+          "description": "Monotonic millisecond version timestamp for conflict resolution."
+        },
+        "encodedBlock": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 750000,
+          "description": "UTF-8 payload chunk bounded strictly below Firestore 1MB document limit."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Immutable server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server last-updated timestamp."
+        }
+      },
+      "required": [
+        "recordId",
+        "serverSig",
+        "kind",
+        "entityId",
+        "chunkIndex",
+        "totalChunks",
+        "updatedAtMs",
+        "encodedBlock",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/admins/{adminUid}": {
+      "schema": "AdminRecord",
+      "description": "Trusted admin role documents managed solely by the bootstrapped super-admin."
+    },
+    "/users/{userId}": {
+      "schema": "PublicUserProfile",
+      "description": "Public non-PII user profiles."
+    },
+    "/users/{userId}/private/{infoId}": {
+      "schema": "PrivateUserInfo",
+      "description": "Split-collection PII storage restricted to owner and verified admins."
+    },
+    "/vaultRecords/{recordId}": {
+      "schema": "VaultRecord",
+      "description": "Server-authoritative permanent storage vault with capability IDs, non-enumerable list lock, and permanent user deletion lock."
+    }
+  }
+}

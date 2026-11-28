@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en" class="h-full dark bg-[#18191a]" data-juktora-theme="default">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>যুক্তরা | Juktora - Social Network, Messenger, Jobs & News</title>
+    <meta name="description" content="Juktora is Bangladesh's next-generation social networking platform with HD video feeds, Google Meet calls, end-to-end encrypted messenger, job openings, and live news." />
+    <meta name="keywords" content="Juktora, যুক্তরা, social network, messenger, job portal, live news, google meet, Bangladesh tech, video streaming" />
+    <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1" />
+    <link rel="canonical" href="https://juktora.com" />
+    <meta property="og:title" content="যুক্তরা | Juktora - Connect with friends, communities & creators" />
+    <meta property="og:description" content="Connect and share photos, videos, stories, job opportunities, and news with friends and communities on Juktora." />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://juktora.com" />
+    <meta property="og:image" content="/pwa-512x512.png" />
+    <meta property="og:site_name" content="Juktora" />
+    <meta property="og:locale" content="bn_BD" />
+    <meta property="og:locale:alternate" content="en_US" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="যুক্তরা | Juktora - Connect with the world" />
+    <meta name="twitter:description" content="Social networking platform featuring real-time messenger, group calls, job circulars, and verified news." />
+    <meta name="twitter:image" content="/pwa-512x512.png" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebSite",
+        "name": "Juktora",
+        "alternateName": ["যুক্তরা", "Juktora Social Network"],
+        "url": "https://juktora.com",
+        "potentialAction": {
+          "@type": "SearchAction",
+          "target": "https://juktora.com/?search={search_term_string}",
+          "query-input": "required name=search_term_string"
+        }
+      }
+    </script>
+    <meta name="theme-color" content="#18191a" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="Juktora" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+    <link rel="icon" type="image/png" sizes="192x192" href="/pwa-192x192.png" />
+    <script>
+      window.__juktoraDeferredPrompt = null;
+      window.addEventListener('beforeinstallprompt', function (e) {
+        e.preventDefault();
+        window.__juktoraDeferredPrompt = e;
+        window.dispatchEvent(new Event('juktora-pwa-prompt-ready'));
+      });
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <!--
+      DEVELOPER HTML/CSS DESIGN LAYER:
+      Edit /custom-theme.css (or add custom HTML inside #juktora-custom-top-banner / #juktora-custom-footer)
+      to customize colors, typography, card borders, spacing, or banners anytime.
+      All user accounts, posts, comments, messages, groups, and media stay 100% preserved in JuktoraDB storage.
+    -->
+    <link rel="stylesheet" href="/custom-theme.css" />
+  </head>
+  <body class="h-full antialiased font-sans bg-[#18191a] text-white selection:bg-[#1877F2]/30 selection:text-white dark">
+    <!-- Optional Developer HTML Top Slot (empty by default) -->
+    <div id="juktora-custom-top-banner" data-juktora-slot="top-banner"></div>
+
+    <!-- Main Application Mount Point (Data Layer Decoupled from UI Design) -->
+    <div id="root" class="h-full flex flex-col"></div>
+
+    <!-- Optional Developer HTML Footer Slot (empty by default) -->
+    <div id="juktora-custom-footer" data-juktora-slot="footer"></div>
+
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

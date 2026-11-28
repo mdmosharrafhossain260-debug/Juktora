@@ -1,0 +1,147 @@
+@import "tailwindcss";
+
+:root {
+  --jk-font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --jk-bg-page: #18191a;
+  --jk-bg-header: #242526;
+  --jk-bg-card: #242526;
+  --jk-border-card: #3e4042;
+  --jk-brand-primary: #1877F2;
+  --jk-card-radius: 0.75rem;
+  --jk-feed-max-width: 590px;
+}
+
+@layer base {
+  html {
+    font-family: var(--jk-font-sans);
+    font-size: 16px;
+  }
+
+  body {
+    font-family: var(--jk-font-sans);
+    font-size: 15px;
+    line-height: 1.4;
+    background-color: var(--jk-bg-page);
+    -webkit-tap-highlight-color: transparent;
+    overscroll-behavior-y: none;
+    overscroll-behavior-x: none;
+  }
+}
+
+/* Custom scrollbar for Facebook desktop feel */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(0, 0, 0, 0.2);
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(0, 0, 0, 0.35);
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Safe area padding & rock-solid fixed top/bottom navigation bars */
+.pb-safe {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+.pt-safe {
+  padding-top: env(safe-area-inset-top, 0px);
+}
+
+.jk-fixed-top-bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 56px;
+  transform: translate3d(0, 0, 0);
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+  touch-action: manipulation;
+  will-change: transform;
+}
+
+.jk-fixed-bottom-bar {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: calc(56px + env(safe-area-inset-bottom, 0px));
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  transform: translate3d(0, 0, 0);
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+  touch-action: manipulation;
+  will-change: transform;
+}
+
+/* Realistic Facebook Reaction Hover Scale */
+@keyframes reactionPop {
+  0% { transform: scale(1) translateY(0); }
+  50% { transform: scale(1.35) translateY(-8px); }
+  100% { transform: scale(1.25) translateY(-6px); }
+}
+
+.reaction-pop:hover {
+  animation: reactionPop 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+}
+
+.juktora-protected-surface {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.juktora-protected-surface img,
+.juktora-protected-surface video {
+  -webkit-user-drag: none;
+  -webkit-touch-callout: none;
+  user-select: none;
+  pointer-events: auto;
+}
+
+@keyframes jkReloadOrbit {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+.jk-reload-orbit {
+  animation: jkReloadOrbit 0.72s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
+}
+
+@media print {
+  .juktora-protected-chat,
+  .juktora-protected-call {
+    display: none !important;
+    visibility: hidden !important;
+    opacity: 0 !important;
+  }
+  body::after {
+    content: "Juktora Privacy Protection: Screenshots, printing, and screen capture of private messages and video calls are disabled.";
+    display: block;
+    padding: 48px 24px;
+    text-align: center;
+    font-weight: 800;
+    font-size: 18px;
+    color: #ef4444;
+  }
+}
